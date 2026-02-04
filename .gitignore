@@ -1,0 +1,22 @@
+# dependencies
+/node_modules
+
+# prisma
+/src/lib/prisma/**/output
+
+#resources
+/public
+/tmp
+/images
+/files
+/uploads
+/logs
+
+# testing
+/coverage
+
+# misc
+.DS_Store
+.env
+
+
