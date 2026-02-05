@@ -30,7 +30,7 @@ const saveActivity = (req: Request, res: Response, next: NextFunction) => {
         ts: reqActivity.ts ?? now().toISOString(),
         level: (reqActivity.level as ActivityLevel) ?? 'info',
         service: reqActivity.service,
-        message: reqActivity.message ?? resBody.message ?? '-',
+        message: reqActivity.message ?? resBody?.message ?? '-',
         actorType: (reqActivity.actorType ?? req.user) ? 'user' : 'system',
         actorName: reqActivity.actorName,
         actorRoles: reqActivity.actorRoles,

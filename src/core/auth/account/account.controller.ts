@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import BaseController from '../../../base/controller.base.js';
 import { accountService, AccountService } from './account.service.js';
 import type { BrowseQuery } from '../../../lib/browse-query/schema.js';
+import { trackActivity } from '../../../middlewares/activity.middleware.js';
 
 class AccountController extends BaseController {
   #service: AccountService;
@@ -23,6 +24,13 @@ class AccountController extends BaseController {
 
   delete = async (req: Request<{ id: string }>, res: Response) => {
     await this.#service.delete(req.params.id);
+    trackActivity(req, {
+      service: 'auth',
+      action: 'delete',
+      resource: 'Account',
+      resourceId: req.params.id,
+      message: 'Account deleted',
+    });
     return this.noContent(res);
   };
 }

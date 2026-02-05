@@ -6,6 +6,7 @@ import type {
   UpsertPermissions,
 } from './permission.schema.js';
 import type { BrowseQuery } from '../../../lib/browse-query/schema.js';
+import { trackActivity } from '../../../middlewares/activity.middleware.js';
 
 class PermissionController extends BaseController {
   #service: PermissionService;
@@ -38,6 +39,12 @@ class PermissionController extends BaseController {
     res: Response
   ) => {
     const data = await this.#service.update(req.params.id, req.body);
+    trackActivity(req, {
+      service: 'auth',
+      action: 'update',
+      resource: 'Permission',
+      resourceId: data.id,
+    });
     return this.created(res, data, 'Permission updated');
   };
 }
