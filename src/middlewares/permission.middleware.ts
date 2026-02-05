@@ -2,7 +2,7 @@ import type { NextFunction, Request, Response } from 'express';
 import { Forbidden } from './error.middleware';
 import { redis } from '../lib/redis/redis';
 import { prisma } from '../lib/prisma/db-auth/prisma';
-import { keyPerms } from '../lib/redis/keys';
+import { Keys } from '../lib/redis/keys';
 
 const requirePermissions =
   (...permissions: string[]) =>
@@ -11,7 +11,7 @@ const requirePermissions =
 
     const roles = req.user.roles;
 
-    const keys = roles.map((r) => keyPerms(r));
+    const keys = roles.map((r) => Keys.PERMISSION(r));
     const cachedArr = await redis.mget(keys);
 
     const permsSet = new Set<string>();
@@ -48,7 +48,7 @@ const requirePermissions =
       for (const r of dbRoles) {
         const perms = r.permissions.map((p) => `${p.resource}.${p.action}`);
         for (const p of perms) permsSet.add(p);
-        multi.set(keyPerms(r.name), JSON.stringify(perms));
+        multi.set(Keys.PERMISSION(r.name), JSON.stringify(perms));
       }
       await multi.exec();
     }

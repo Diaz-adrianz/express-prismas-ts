@@ -1,5 +1,9 @@
-export const keySessions = (sub: string) => `ssns:${sub}`;
-export const keySession = (sid: string) => `ssn:${sid}`;
-export const keyRefresh = (hash: string) => `rt:${hash}`;
-export const keyPerms = (roleName: string) => `perms:${roleName}`;
-export const keyEmailVerif = (token: string) => `emlvrf:${token}`;
+const Keys = {
+  SESSIONS: (sub: string) => `ssns:${sub}`,
+  SESSION: (sid: string) => `ssn:${sid}`,
+  REFRESH: (hash: string) => `rt:${hash}`,
+  PERMISSION: (roleName: string) => `perms:${roleName}`,
+  EMAIL_VERIF: (token: string) => `emlvrf:${token}`,
+};
+
+export { Keys };

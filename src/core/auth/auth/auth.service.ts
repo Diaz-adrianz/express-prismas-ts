@@ -3,12 +3,6 @@ import jwt from 'jsonwebtoken';
 import BaseService from '../../../base/service.base.js';
 import { settings } from '../../../config/settings.js';
 import { prisma, PrismaClient } from '../../../lib/prisma/db-auth/prisma.js';
-import {
-  keyEmailVerif,
-  keyRefresh,
-  keySession,
-  keySessions,
-} from '../../../lib/redis/keys.js';
 import { redis } from '../../../lib/redis/redis.js';
 import {
   BadRequest,
@@ -29,6 +23,7 @@ import { env } from '../../../config/env.js';
 import { mail } from '../../../lib/mail/mail.js';
 import { now } from '../../../utils/date.js';
 import { logger } from '../../../lib/logger/logger.js';
+import { Keys } from '../../../lib/redis/keys.js';
 
 class AuthService extends BaseService<PrismaClient> {
   #userService;
@@ -78,13 +73,13 @@ class AuthService extends BaseService<PrismaClient> {
     const { token: at } = this.signAccessToken(acc);
     const { raw: rt, hash: rtHash } = this.signRefreshToken();
 
-    const rtKey = keyRefresh(rtHash);
+    const rtKey = Keys.REFRESH(rtHash);
     const ref: RefreshPayload = {
       sub: acc.sub,
       sid: acc.sid,
     };
 
-    const sesKey = keySession(sid);
+    const sesKey = Keys.SESSION(sid);
     const ses: SessionCache = {
       sub: acc.sub,
       sid: acc.sid,
@@ -97,7 +92,7 @@ class AuthService extends BaseService<PrismaClient> {
     const multi = redis.multi();
     multi.set(rtKey, JSON.stringify(ref), 'EX', settings.TOKEN_REFRESH_EXP);
     multi.set(sesKey, JSON.stringify(ses), 'EX', settings.TOKEN_REFRESH_EXP);
-    multi.sadd(keySessions(acc.sub), sid);
+    multi.sadd(Keys.SESSIONS(acc.sub), sid);
     await multi.exec();
 
     return { user: userData, at, rt };
@@ -107,14 +102,14 @@ class AuthService extends BaseService<PrismaClient> {
     if (!oldRt) throw new Unauthenticated();
 
     const rtHash = sha256(oldRt),
-      rtKey = keyRefresh(rtHash);
+      rtKey = Keys.REFRESH(rtHash);
 
     const refc = await redis.get(rtKey);
     if (!refc) throw new Unauthenticated();
 
     const ref = JSON.parse(refc) as RefreshPayload;
 
-    const sesc = await redis.get(keySession(ref.sid));
+    const sesc = await redis.get(Keys.SESSION(ref.sid));
     if (!sesc) throw new Unauthenticated();
 
     const ses = JSON.parse(sesc) as SessionCache;
@@ -134,7 +129,7 @@ class AuthService extends BaseService<PrismaClient> {
     if (!rt) throw new Unauthenticated();
 
     const rtHash = sha256(rt);
-    const rtKey = keyRefresh(rtHash);
+    const rtKey = Keys.REFRESH(rtHash);
 
     const refresh = await redis.get(rtKey);
     if (!refresh) throw new Unauthenticated();
@@ -143,30 +138,30 @@ class AuthService extends BaseService<PrismaClient> {
 
     const multi = redis.multi();
     multi.del(rtKey);
-    multi.del(keySession(ref.sid));
-    multi.srem(keySessions(ref.sub), ref.sid);
+    multi.del(Keys.SESSION(ref.sid));
+    multi.srem(Keys.SESSIONS(ref.sub), ref.sid);
     await multi.exec();
   };
 
   signOutAll = async (sub: string) => {
-    const sids = await redis.smembers(keySessions(sub));
+    const sids = await redis.smembers(Keys.SESSIONS(sub));
     if (!sids.length) return;
 
     const multi = redis.multi();
 
     for (const sid of sids) {
-      const sesc = await redis.get(keySession(sid));
+      const sesc = await redis.get(Keys.SESSION(sid));
       if (!sesc) {
-        multi.del(keySession(sid));
+        multi.del(Keys.SESSION(sid));
         continue;
       }
       const ses = JSON.parse(sesc) as SessionCache;
-      if (ses.rth) multi.del(keyRefresh(ses.rth));
+      if (ses.rth) multi.del(Keys.REFRESH(ses.rth));
 
-      multi.del(keySession(sid));
+      multi.del(Keys.SESSION(sid));
     }
 
-    multi.del(keySessions(sub));
+    multi.del(Keys.SESSIONS(sub));
     await multi.exec();
   };
 
@@ -180,7 +175,7 @@ class AuthService extends BaseService<PrismaClient> {
     const token = crypto.randomBytes(32).toString('hex');
     const ttlSeconds = settings.TOKEN_EMAILVERIFICATION_EXP;
     await redis.set(
-      keyEmailVerif(token),
+      Keys.EMAIL_VERIF(token),
       JSON.stringify({ userId: user.id }),
       'EX',
       ttlSeconds
@@ -203,7 +198,7 @@ class AuthService extends BaseService<PrismaClient> {
   };
 
   verifyEmail = async (payload: VerifyEmail) => {
-    const cached = await redis.get(keyEmailVerif(payload.token));
+    const cached = await redis.get(Keys.EMAIL_VERIF(payload.token));
     if (!cached) throw new BadRequest('Token invalid');
 
     const { userId } = JSON.parse(cached) as { userId?: string };
@@ -215,15 +210,15 @@ class AuthService extends BaseService<PrismaClient> {
   };
 
   revokeSession = async (sub: string, sid: string) => {
-    const sesc = await redis.get(keySession(sid));
+    const sesc = await redis.get(Keys.SESSION(sid));
     if (sesc) {
       const ses = JSON.parse(sesc) as SessionCache;
-      if (ses.rth) await redis.del(keyRefresh(ses.rth));
+      if (ses.rth) await redis.del(Keys.REFRESH(ses.rth));
     }
 
     const multi = redis.multi();
-    multi.del(keySession(sid));
-    multi.srem(keySessions(sub), sid);
+    multi.del(Keys.SESSION(sid));
+    multi.srem(Keys.SESSIONS(sub), sid);
     await multi.exec();
   };
 
@@ -236,7 +231,7 @@ class AuthService extends BaseService<PrismaClient> {
     } catch {
       throw new Unauthenticated();
     }
-    const ses = await redis.get(keySession(payload.sid));
+    const ses = await redis.get(Keys.SESSION(payload.sid));
     if (!ses) throw new Unauthenticated();
 
     return JSON.parse(ses) as SessionCache;
