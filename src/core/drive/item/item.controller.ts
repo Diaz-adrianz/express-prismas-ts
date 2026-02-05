@@ -18,7 +18,7 @@ class ItemController extends BaseController {
   view = async (req: Request<{ id: string }>, res: Response) => {
     const data = await this.#service.read(req.params.id);
     if (
-      (!this.roleIs(req, 'Superadmin') &&
+      (!this.roleIs(req, 'Superadmin', 'Admin') &&
         !data.accesses.some((a) => a.userId == req.user?.id)) ||
       !data.file
     )
@@ -44,7 +44,7 @@ class ItemController extends BaseController {
   ) => {
     const data = await this.#service.read(req.params.id);
     if (
-      (!this.roleIs(req, 'Superadmin') &&
+      (!this.roleIs(req, 'Superadmin', 'Admin') &&
         !data.accesses.some((a) => a.userId == req.user?.id)) ||
       !data.file
     )
@@ -64,7 +64,7 @@ class ItemController extends BaseController {
   };
 
   browse = async (req: Request<{}, {}, {}, BrowseQuery>, res: Response) => {
-    if (!this.roleIs(req, 'Superadmin'))
+    if (!this.roleIs(req, 'Superadmin', 'Admin'))
       req._query = browseQueryJoin(
         req._query,
         'in_',
@@ -89,7 +89,7 @@ class ItemController extends BaseController {
   read = async (req: Request<{ id: string }>, res: Response) => {
     const data = await this.#service.read(req.params.id);
     if (
-      !this.roleIs(req, 'Superadmin') &&
+      !this.roleIs(req, 'Superadmin', 'Admin') &&
       !data.accesses.some((a) => a.userId == req.user?.id)
     )
       throw new NotFound('Item not found');

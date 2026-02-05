@@ -60,6 +60,9 @@ class ItemService extends BaseService<PrismaClient> {
     if (payload.type == 'file' && !file)
       throw new BadRequest('File not provided');
 
+    if (payload.type == 'folder' && file)
+      throw new BadRequest('File not allowed to be uploaded as folder');
+
     const id = generateUUID();
 
     let fileKey: string = '';
