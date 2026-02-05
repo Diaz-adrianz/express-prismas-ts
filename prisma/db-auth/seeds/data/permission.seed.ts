@@ -41,6 +41,21 @@ const permissions: Record<
       read: undefined,
     },
   },
+  drive: {
+    item: {
+      browse: undefined,
+      create: undefined,
+      read: undefined,
+      update: undefined,
+      delete: undefined,
+    },
+    access: {
+      browse: undefined,
+      create: undefined,
+      update: undefined,
+      delete: undefined,
+    },
+  },
 };
 
 const permissionList: Prisma.PermissionCreateInput[] = Object.entries(
