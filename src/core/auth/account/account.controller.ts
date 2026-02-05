@@ -16,12 +16,12 @@ class AccountController extends BaseController {
 
   browse = async (req: Request<{}, {}, {}, BrowseQuery>, res: Response) => {
     if (!this.roleIs(req, 'Superadmin', 'Admin'))
-      req.validQuery = browseQueryJoin(
-        req.validQuery,
+      req._query = browseQueryJoin(
+        req._query,
         'where',
         `userId:${req.user?.id}`
       );
-    const data = await this.#service.browse(req.validQuery);
+    const data = await this.#service.browse(req._query);
     return this.success(res, data, 'Account list restrieved');
   };
 

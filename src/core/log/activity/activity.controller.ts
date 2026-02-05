@@ -15,13 +15,13 @@ class ActivityController extends BaseController {
 
   browse = async (req: Request<{}, {}, {}, BrowseQuery>, res: Response) => {
     if (!this.roleIs(req, 'Superadmin'))
-      req.validQuery = browseQueryJoin(
-        req.validQuery,
+      req._query = browseQueryJoin(
+        req._query,
         'where',
         `actorId:${req.user?.id}`
       );
 
-    const data = await this.#service.browse(req.validQuery);
+    const data = await this.#service.browse(req._query);
     return this.success(res, data, 'Activity list restrieved');
   };
 

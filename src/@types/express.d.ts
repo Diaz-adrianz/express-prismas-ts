@@ -23,6 +23,6 @@ declare namespace Express {
       action?: string;
       data?: Record<string, any>;
     };
-    validQuery?: ReqQuery;
+    _query?: ReqQuery;
   }
 }

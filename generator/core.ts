@@ -130,7 +130,7 @@ class ${modelPascal}Controller extends BaseController {
   }
 
   browse = async (req: Request<{}, {}, {}, BrowseQuery>, res: Response) => {
-    const data = await this.#service.browse(req.validQuery);
+    const data = await this.#service.browse(req._query);
     return this.success(res, data, '${modelPascal} list restrieved');
   };
 

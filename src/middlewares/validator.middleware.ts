@@ -28,11 +28,11 @@ const validate = <
     }
 
     if (schemas.query) {
-      const validQuery = await schemas.query.validate(req.query ?? {}, {
+      const _query = await schemas.query.validate(req.query ?? {}, {
         abortEarly: false,
         stripUnknown: true,
       });
-      req.validQuery = validQuery;
+      req._query = _query;
     }
 
     next();

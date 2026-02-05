@@ -52,7 +52,7 @@ const saveActivity = (req: Request, res: Response, next: NextFunction) => {
 
       activity.data = activity.data ?? {
         url: req.originalUrl ?? req.url,
-        query: req.validQuery ?? req.query,
+        query: req._query ?? req.query,
         body: req.body,
       };
 
