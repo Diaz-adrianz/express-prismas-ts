@@ -69,7 +69,10 @@ class ItemService extends BaseService<PrismaClient> {
     let thumbKey: string | undefined = undefined;
     if (file) {
       fileKey = `items/${id}${path.extname(file.originalname).toLowerCase()}`;
-      await minio.putObject('DRIVE', fileKey, file.buffer);
+      await minio.putObject('DRIVE', fileKey, file.buffer, file.size, {
+        'Content-Type': file.mimetype,
+        'Content-Disposition': 'inline',
+      });
 
       try {
         const thumb = await generateThumbnail(file.buffer, file.mimetype);
