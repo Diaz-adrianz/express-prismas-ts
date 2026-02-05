@@ -15,6 +15,7 @@ export const env = {
 
   AUTH_DATABASE_URL: getEnv('AUTH_DATABASE_URL', true),
   LOG_DATABASE_URL: getEnv('LOG_DATABASE_URL', true),
+  DRIVE_DATABASE_URL: getEnv('LOG_DATABASE_URL', true),
 
   JWT_ACCESS_SECRET: getEnv('JWT_ACCESS_SECRET', true),
   JWT_ISSUER: getEnv('JWT_ISSUER'),
