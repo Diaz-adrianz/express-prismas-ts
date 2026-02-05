@@ -4,6 +4,8 @@ import { userService, UserService } from './user.service.js';
 import type { CreateUser, UpdateUser } from './user.schema.js';
 import type { BrowseQuery } from '../../../lib/browse-query/schema.js';
 import { trackActivity } from '../../../middlewares/activity.middleware.js';
+import { NotFound } from '../../../middlewares/error.middleware.js';
+import { browseQueryJoin } from '../../../lib/browse-query/parser.js';
 
 class UserController extends BaseController {
   #service: UserService;
@@ -14,6 +16,12 @@ class UserController extends BaseController {
   }
 
   browse = async (req: Request<{}, {}, {}, BrowseQuery>, res: Response) => {
+    if (!this.roleIs(req, 'Superadmin', 'Admin'))
+      req.validQuery = browseQueryJoin(
+        req.validQuery,
+        'where',
+        `id:${req.user?.id}`
+      );
     const data = await this.#service.browse(req.validQuery);
     return this.success(res, data, 'User list restrieved');
   };
@@ -26,6 +34,9 @@ class UserController extends BaseController {
 
   read = async (req: Request<{ id: string }>, res: Response) => {
     const data = await this.#service.read(req.params.id);
+    if (!this.roleIs(req, 'Superadmin', 'Admin') && data.id != req.user?.id)
+      throw new NotFound('User not found');
+
     return this.success(res, data, 'User retrieved');
   };
 

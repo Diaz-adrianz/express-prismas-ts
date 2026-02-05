@@ -1,4 +1,4 @@
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
 import httpStatus from 'http-status';
 
 class BaseController {
@@ -30,6 +30,10 @@ class BaseController {
 
   protected noContent = (res: Response) => {
     return res.status(httpStatus.NO_CONTENT).send();
+  };
+
+  roleIs = (req: Request<{}, {}, {}, {}>, ...roles: string[]) => {
+    return roles.some((r) => req.user?.roles?.includes(r));
   };
 }
 
