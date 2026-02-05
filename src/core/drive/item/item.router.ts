@@ -11,6 +11,20 @@ const r = Router(),
   controller = itemController;
 
 r.get(
+  '/view/:id',
+  requireAuth(),
+  requirePermissions('item.read'),
+  controller.view
+);
+
+r.get(
+  '/download/:id',
+  requireAuth(),
+  requirePermissions('item.read'),
+  controller.download
+);
+
+r.get(
   '/browse',
   requireAuth(),
   requirePermissions('item.browse'),

@@ -16,6 +16,14 @@ class ItemService extends BaseService<PrismaClient> {
     super(prisma);
   }
 
+  getFileUrl = (storageKey: string, expires: number = 60 * 60) => {
+    return minio.presignedGetObject('DRIVE', storageKey, expires);
+  };
+
+  getFile = (storageKey: string) => {
+    return minio.getObject('DRIVE', storageKey);
+  };
+
   userAccess = async (id: string, userId: string, roles: AccessRole[]) => {
     const data = await this.prisma.access.findFirst({
       where: { itemId: id, userId: userId },

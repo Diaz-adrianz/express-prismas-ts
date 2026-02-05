@@ -23,13 +23,33 @@ class Minio extends Client {
     return super.putObject(bucketName, key, stream, size, metaData);
   }
 
-  async removeObject(
+  removeObject(
     bucket: keyof typeof Buckets,
     key: string,
     opts?: RemoveOptions
   ): Promise<void> {
     const bucketName = Buckets[bucket];
     return super.removeObject(bucketName, key, opts);
+  }
+
+  presignedGetObject(
+    bucket: keyof typeof Buckets,
+    key: string,
+    expires?: number
+  ): Promise<string> {
+    const bucketName = Buckets[bucket];
+    return super.presignedGetObject(bucketName, key, expires);
+  }
+
+  getObject(
+    bucket: keyof typeof Buckets,
+    key: string,
+    ...params: Parameters<Client['getObject']> extends [any, any, ...infer R]
+      ? R
+      : never
+  ): Promise<Readable> {
+    const bucketName = Buckets[bucket];
+    return super.getObject(bucketName, key, ...params);
   }
 }
 

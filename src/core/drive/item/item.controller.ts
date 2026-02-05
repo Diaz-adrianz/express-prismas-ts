@@ -1,4 +1,4 @@
-import type { Request, Response } from 'express';
+import type { NextFunction, Request, Response } from 'express';
 import BaseController from '../../../base/controller.base.js';
 import { itemService, ItemService } from './item.service.js';
 import type { CreateItem, UpdateItem } from './item.schema.js';
@@ -14,6 +14,54 @@ class ItemController extends BaseController {
     super();
     this.#service = itemService;
   }
+
+  view = async (req: Request<{ id: string }>, res: Response) => {
+    const data = await this.#service.read(req.params.id);
+    if (
+      (!this.roleIs(req, 'Superadmin') &&
+        !data.accesses.some((a) => a.userId == req.user?.id)) ||
+      !data.file
+    )
+      throw new NotFound('Item not found');
+
+    const url = await this.#service.getFileUrl(data.file.storageKey);
+    return this.success(
+      res,
+      {
+        url,
+        fileName: data.name,
+        mimeType: data.file.mimeType,
+        sizeBytes: data.file.sizeBytes,
+      },
+      'File signed url retrieved'
+    );
+  };
+
+  download = async (
+    req: Request<{ id: string }>,
+    res: Response,
+    next: NextFunction
+  ) => {
+    const data = await this.#service.read(req.params.id);
+    if (
+      (!this.roleIs(req, 'Superadmin') &&
+        !data.accesses.some((a) => a.userId == req.user?.id)) ||
+      !data.file
+    )
+      throw new NotFound('Item not found');
+
+    const stream = await this.#service.getFile(data.file.storageKey);
+    const fileName = data.name ?? 'file';
+    res.setHeader(
+      'Content-Type',
+      data.file.mimeType ?? 'application/octet-stream'
+    );
+    res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+    if (data.file.sizeBytes !== undefined)
+      res.setHeader('Content-Length', data.file.sizeBytes.toString());
+    stream.on('error', next);
+    stream.pipe(res);
+  };
 
   browse = async (req: Request<{}, {}, {}, BrowseQuery>, res: Response) => {
     if (!this.roleIs(req, 'Superadmin'))
