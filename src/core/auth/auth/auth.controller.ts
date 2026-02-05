@@ -36,6 +36,7 @@ class AuthController extends BaseController {
   };
 
   signUp = async (req: Request<{}, {}, SignUp>, res: Response) => {
+    req.body.origin = req.headers.origin;
     const data = await this.#service.signUp(req.body);
     trackActivity(req, {
       level: 'warn',
@@ -89,6 +90,7 @@ class AuthController extends BaseController {
     req: Request<{}, {}, SendEmailVerification>,
     res: Response
   ) => {
+    req.body.origin = req.headers.origin;
     await this.#service.sendEmailVerification(req.body);
     return this.success(res, null, 'Email verification sent');
   };

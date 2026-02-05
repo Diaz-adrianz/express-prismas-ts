@@ -40,12 +40,14 @@ class AuthService extends BaseService<PrismaClient> {
     if (sameEmail) throw new BadRequest('Email already used');
 
     const user = await this.#userService.create({
-      ...payload,
+      email: payload.email,
+      name: payload.name,
+      password: payload.password,
       roleName: 'User',
     });
 
     try {
-      this.sendEmailVerification({ email: user.email });
+      this.sendEmailVerification({ email: user.email, origin: payload.origin });
     } catch (error) {
       logger.error(error);
     }
@@ -166,6 +168,9 @@ class AuthService extends BaseService<PrismaClient> {
   };
 
   sendEmailVerification = async (payload: SendEmailVerification) => {
+    if (!payload.origin || !env.TRUSTED_ORIGINS.includes(payload.origin))
+      throw new BadRequest('Origin not trusted');
+
     const user = await this.prisma.user.findUnique({
       where: { email: payload.email },
     });
@@ -181,7 +186,7 @@ class AuthService extends BaseService<PrismaClient> {
       ttlSeconds
     );
 
-    const verifyLink = `/auth/verify-email?token=${token}`;
+    const verifyLink = `${payload.origin}/auth/verify-email?token=${token}`;
     const expiresInMinutes = Math.ceil(ttlSeconds / 60);
 
     const content = await mail.render('email-verification.html', {

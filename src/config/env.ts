@@ -13,6 +13,8 @@ export const env = {
   APP_NAME: getEnv('APP_NAME', true),
   PORT: parseInt(getEnv('PORT', true)),
 
+  TRUSTED_ORIGINS: getEnv('TRUSTED_ORIGINS', true).split(','),
+
   AUTH_DATABASE_URL: getEnv('AUTH_DATABASE_URL', true),
   LOG_DATABASE_URL: getEnv('LOG_DATABASE_URL', true),
   DRIVE_DATABASE_URL: getEnv('DRIVE_DATABASE_URL', true),

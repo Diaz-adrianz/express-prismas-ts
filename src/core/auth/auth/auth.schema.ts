@@ -39,7 +39,9 @@ export const SignUpSchema = y.object({
     .matches(/[^A-Za-z0-9]/, 'Must contain at least one symbol'),
 });
 
-export type SignUp = y.InferType<typeof SignUpSchema>;
+export type SignUp = y.InferType<typeof SignUpSchema> & {
+  origin?: string;
+};
 
 // sign in
 export const SignInSchema = y.object({
@@ -60,7 +62,9 @@ export const SendEmailVerificationSchema = y.object({
 
 export type SendEmailVerification = y.InferType<
   typeof SendEmailVerificationSchema
->;
+> & {
+  origin?: string;
+};
 
 // verify email
 export const VerifyEmailSchema = y.object({
