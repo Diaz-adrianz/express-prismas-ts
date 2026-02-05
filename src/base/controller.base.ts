@@ -4,15 +4,25 @@ import httpStatus from 'http-status';
 class BaseController {
   constructor() {}
 
+  private sanitize = <T>(value: T) => {
+    if (value === undefined) return value;
+    return JSON.parse(
+      JSON.stringify(value, (_key, val) =>
+        typeof val === 'bigint' ? val.toString() : val
+      )
+    );
+  };
+
   protected success = <T>(
     res: Response,
     data: T,
     message: string = 'Success'
   ) => {
+    const payload = this.sanitize(data);
     return res.status(httpStatus.OK).json({
       status: true,
       message,
-      data,
+      data: payload,
     });
   };
 
@@ -21,10 +31,11 @@ class BaseController {
     data: T,
     message: string = 'Created'
   ) => {
+    const payload = this.sanitize(data);
     return res.status(httpStatus.CREATED).json({
       status: true,
       message,
-      data,
+      data: payload,
     });
   };
 

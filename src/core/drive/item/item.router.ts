@@ -5,6 +5,7 @@ import { browseQuerySchema } from '../../../lib/browse-query/schema.js';
 import { createItemSchema, updateItemSchema } from './item.schema.js';
 import { requireAuth } from '../../../middlewares/auth.middleware.js';
 import { requirePermissions } from '../../../middlewares/permission.middleware.js';
+import { upload } from '../../../middlewares/upload.middleware.js';
 
 const r = Router(),
   controller = itemController;
@@ -20,13 +21,14 @@ r.get(
 r.post(
   '/create',
   requireAuth(),
+  upload({ types: '*' }).single('file'),
   requirePermissions('item.create'),
   validate({ body: createItemSchema }),
   controller.create
 );
 
 r.get(
-  '/read/:id', 
+  '/read/:id',
   requireAuth(),
   requirePermissions('item.read'),
   controller.read
@@ -41,7 +43,7 @@ r.patch(
 );
 
 r.delete(
-  '/delete/:id', 
+  '/delete/:id',
   requireAuth(),
   requirePermissions('item.delete'),
   controller.delete

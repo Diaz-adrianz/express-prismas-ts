@@ -16,6 +16,7 @@ export const createItemSchema = y.object({
 
 export type CreateItem = y.InferType<typeof createItemSchema> & {
   ownerId: string;
+  file?: Express.Multer.File;
 };
 
 // update one

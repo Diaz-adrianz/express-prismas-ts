@@ -28,6 +28,7 @@ class ItemController extends BaseController {
 
   create = async (req: Request<{}, {}, CreateItem>, res: Response) => {
     req.body.ownerId = req.user!.id;
+    req.body.file = req.file;
     const data = await this.#service.create(req.body);
     trackActivity(req, {
       service: 'drive',

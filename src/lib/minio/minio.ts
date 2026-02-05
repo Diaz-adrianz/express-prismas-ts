@@ -1,0 +1,44 @@
+import { Client, ItemBucketMetadata, RemoveOptions } from 'minio';
+import { env } from '../../config/env';
+import { Readable } from 'node:stream';
+import { BucketPolicies, Buckets } from './buckets';
+
+class Minio extends Client {
+  async putObject(
+    bucket: keyof typeof Buckets,
+    key: string,
+    stream: Readable | Buffer | string,
+    size?: number,
+    metaData?: ItemBucketMetadata
+  ) {
+    const bucketName = Buckets[bucket];
+    const bucketExist = await this.bucketExists(bucketName);
+    if (!bucketExist) {
+      await this.makeBucket(bucketName);
+
+      const policy = BucketPolicies[bucket];
+      if (policy)
+        await this.setBucketPolicy(bucketName, JSON.stringify(policy));
+    }
+    return super.putObject(bucketName, key, stream, size, metaData);
+  }
+
+  async removeObject(
+    bucket: keyof typeof Buckets,
+    key: string,
+    opts?: RemoveOptions
+  ): Promise<void> {
+    const bucketName = Buckets[bucket];
+    return super.removeObject(bucketName, key, opts);
+  }
+}
+
+const minio = new Minio({
+  endPoint: env.MINIO_HOST,
+  port: env.MINIO_PORT,
+  useSSL: env.MINIO_SSL,
+  accessKey: env.MINIO_ACCESS_KEY,
+  secretKey: env.MINIO_SECRET_KEY,
+});
+
+export { minio, Minio };

@@ -32,6 +32,12 @@ export const env = {
   REDIS_KEY_PREFIX:
     getEnv('REDIS_KEY_PREFIX') || `${getEnv('APP_NAME', true)}:`,
 
+  MINIO_HOST: getEnv('MINIO_HOST', true),
+  MINIO_PORT: +getEnv('MINIO_PORT', true),
+  MINIO_SSL: getEnv('MINIO_SSL', true) == 'true',
+  MINIO_ACCESS_KEY: getEnv('MINIO_ACCESS_KEY', true),
+  MINIO_SECRET_KEY: getEnv('MINIO_SECRET_KEY', true),
+
   get isDevelopment() {
     return this.NODE_ENV === 'development';
   },

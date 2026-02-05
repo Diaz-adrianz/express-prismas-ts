@@ -1,8 +1,10 @@
 import BaseService from '../../../base/service.base.js';
 import { browseQueryParser } from '../../../lib/browse-query/parser.js';
 import type { BrowseQuery } from '../../../lib/browse-query/schema.js';
+import { minio } from '../../../lib/minio/minio.js';
 import { prisma, PrismaClient } from '../../../lib/prisma/db-drive/prisma.js';
 import { BadRequest } from '../../../middlewares/error.middleware.js';
+import { generateUUID } from '../../../utils/string.js';
 import { AccessRole } from '../access/access.schema.js';
 import { ItemType, type CreateItem, type UpdateItem } from './item.schema.js';
 
@@ -43,10 +45,31 @@ class ItemService extends BaseService<PrismaClient> {
     return this.paginate(data, { count, take: q.take, skip: q.skip });
   };
 
-  create = async (payload: CreateItem) => {
+  create = async ({ file, ...payload }: CreateItem) => {
+    if (payload.type == 'file' && !file)
+      throw new BadRequest('File not provided');
+
+    const id = generateUUID();
+    const fileKey = `items/${id}`;
+
+    if (file)
+      await minio.putObject('DRIVE', `items/${id}`, file.buffer, file.size, {
+        'Content-Type': file.mimetype,
+      });
+
     const data = await this.prisma.item.create({
       data: {
+        id,
         ...payload,
+        file: file
+          ? {
+              create: {
+                storageKey: fileKey,
+                mimeType: file.mimetype,
+                sizeBytes: file.size,
+              },
+            }
+          : undefined,
         accesses: {
           create: { userId: payload.ownerId, role: AccessRole.OWNER },
         },
@@ -84,7 +107,12 @@ class ItemService extends BaseService<PrismaClient> {
   };
 
   delete = async (id: string) => {
-    const data = await this.prisma.item.delete({ where: { id } });
+    const data = await this.prisma.item.delete({
+      where: { id },
+      include: { file: true },
+    });
+    if (data.file) await minio.removeObject('DRIVE', data.file.storageKey);
+
     return data;
   };
 }

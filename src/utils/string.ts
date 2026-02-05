@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import { v4 as uuidv4 } from 'uuid';
 
 export const toSlug = (str: string) => {
   return str
@@ -36,3 +37,5 @@ export const generateId = () => crypto.randomUUID();
 
 export const sha256 = (s: string) =>
   crypto.createHash('sha256').update(s, 'utf8').digest('hex');
+
+export const generateUUID = () => uuidv4();
