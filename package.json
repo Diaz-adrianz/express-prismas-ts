@@ -47,6 +47,7 @@
     "passport-local": "^1.0.0",
     "pdfmake": "^0.3.3",
     "pg": "latest",
+    "sharp": "^0.34.5",
     "uuid": "^13.0.0",
     "winston": "^3.19.0",
     "winston-daily-rotate-file": "^5.0.0",

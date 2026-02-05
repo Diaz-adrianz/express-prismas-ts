@@ -9,7 +9,7 @@ const BucketPolicies: Record<
 > = {
   DRIVE: undefined,
   PUBLIC: {
-    Version: '2026-01-05',
+    Version: '2012-10-17',
     Statement: [
       {
         Effect: 'Allow',

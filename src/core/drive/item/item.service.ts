@@ -1,3 +1,4 @@
+import path from 'path';
 import BaseService from '../../../base/service.base.js';
 import { browseQueryParser } from '../../../lib/browse-query/parser.js';
 import type { BrowseQuery } from '../../../lib/browse-query/schema.js';
@@ -7,6 +8,8 @@ import { BadRequest } from '../../../middlewares/error.middleware.js';
 import { generateUUID } from '../../../utils/string.js';
 import { AccessRole } from '../access/access.schema.js';
 import { ItemType, type CreateItem, type UpdateItem } from './item.schema.js';
+import { logger } from '../../../lib/logger/logger.js';
+import { generateThumbnail } from '../../../utils/file.js';
 
 class ItemService extends BaseService<PrismaClient> {
   constructor() {
@@ -50,12 +53,26 @@ class ItemService extends BaseService<PrismaClient> {
       throw new BadRequest('File not provided');
 
     const id = generateUUID();
-    const fileKey = `items/${id}`;
 
-    if (file)
-      await minio.putObject('DRIVE', `items/${id}`, file.buffer, file.size, {
-        'Content-Type': file.mimetype,
-      });
+    let fileKey: string = '';
+    let thumbKey: string | undefined = undefined;
+    if (file) {
+      fileKey = `items/${id}${path.extname(file.originalname).toLowerCase()}`;
+      await minio.putObject('DRIVE', fileKey, file.buffer);
+
+      try {
+        const thumb = await generateThumbnail(file.buffer, file.mimetype);
+        if (thumb) {
+          thumbKey = `thumbnails/${id}.webp`;
+          await minio.putObject('PUBLIC', thumbKey, thumb, undefined, {
+            'Content-Type': 'image/webp',
+            'Content-Disposition': 'inline',
+          });
+        }
+      } catch (error) {
+        logger.error(error);
+      }
+    }
 
     const data = await this.prisma.item.create({
       data: {
@@ -65,6 +82,7 @@ class ItemService extends BaseService<PrismaClient> {
           ? {
               create: {
                 storageKey: fileKey,
+                thumbStorageKey: thumbKey,
                 mimeType: file.mimetype,
                 sizeBytes: file.size,
               },
@@ -112,6 +130,8 @@ class ItemService extends BaseService<PrismaClient> {
       include: { file: true },
     });
     if (data.file) await minio.removeObject('DRIVE', data.file.storageKey);
+    if (data.file?.thumbStorageKey)
+      await minio.removeObject('PUBLIC', data.file.thumbStorageKey);
 
     return data;
   };
