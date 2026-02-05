@@ -21,6 +21,12 @@ class PermissionController extends BaseController {
     res: Response
   ) => {
     const data = await this.#service.upsertMany(req.body);
+    trackActivity(req, {
+      level: 'warn',
+      service: 'auth',
+      action: 'upsert',
+      resource: 'Permission',
+    });
     return this.created(res, data, 'Permissions updated');
   };
 

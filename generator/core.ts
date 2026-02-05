@@ -119,6 +119,7 @@ import BaseController from '../../../base/controller.base.js';
 import { ${modelLower}Service, ${modelPascal}Service } from './${modelLower}.service.js';
 import type { Create${modelPascal}, Update${modelPascal} } from './${modelLower}.schema.js';
 import type { BrowseQuery } from '../../../lib/browse-query/schema.js';
+import { trackActivity } from '../../../middlewares/activity.middleware.js';
 
 class ${modelPascal}Controller extends BaseController {
   #service: ${modelPascal}Service;
@@ -135,6 +136,7 @@ class ${modelPascal}Controller extends BaseController {
 
   create = async (req: Request<{}, {}, Create${modelPascal}>, res: Response) => {
     const data = await this.#service.create(req.body);
+    trackActivity(req, { service: '${service}', resource: '${modelPascal}', action: 'create' });
     return this.created(res, data, '${modelPascal} created');
   };
 
@@ -148,11 +150,24 @@ class ${modelPascal}Controller extends BaseController {
     res: Response
   ) => {
     const data = await this.#service.update(req.params.id, req.body);
+    trackActivity(req, {
+      service: '${service}',
+      action: 'update',
+      resource: '${modelPascal}',
+      resourceId: data.id,
+    });
     return this.created(res, data, '${modelPascal} updated');
   };
 
   delete = async (req: Request<{ id: string }>, res: Response) => {
     await this.#service.delete(req.params.id);
+    trackActivity(req, {
+      service: '${service}',
+      action: 'delete',
+      resource: '${modelPascal}',
+      resourceId: req.params.id,
+      message: '${modelPascal} deleted',
+    });
     return this.noContent(res);
   };
 }
