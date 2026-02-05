@@ -5,6 +5,7 @@ import { SignUp } from './auth.schema.js';
 import { Unauthenticated } from '../../../middlewares/error.middleware.js';
 import { env } from '../../../config/env.js';
 import { settings } from '../../../config/settings.js';
+import { trackActivity } from '../../../middlewares/activity.middleware.js';
 
 class AuthController extends BaseController {
   #service: AuthService;
@@ -36,6 +37,14 @@ class AuthController extends BaseController {
 
   signUp = async (req: Request<{}, {}, SignUp>, res: Response) => {
     const data = await this.#service.signUp(req.body);
+    trackActivity(req, {
+      level: 'warn',
+      service: 'auth',
+      actorType: 'user',
+      actorId: data.id,
+      data: {},
+    });
+
     return this.success(res, data, 'User signed up using email and password');
   };
 
@@ -48,6 +57,7 @@ class AuthController extends BaseController {
       sameSite: 'lax',
       maxAge: settings.TOKEN_REFRESH_EXP * 1000,
     });
+    trackActivity(req, { level: 'warn', service: 'auth', data: {} });
     return this.success(
       res,
       { user, tokens: { at } },

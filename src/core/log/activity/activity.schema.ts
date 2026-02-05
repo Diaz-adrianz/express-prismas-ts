@@ -27,7 +27,7 @@ export const createActivity = y.object({
   actorType: y.string().oneOf(Object.values(ActivityActorType)).required(),
   actorId: y.string().optional(),
   actorName: y.string().optional(),
-  actorRoles: y.string().optional(),
+  actorRoles: y.array().of(y.string().required()).optional(),
   actorIp: y.string().optional(),
   userAgent: y.string().optional(),
   resource: y.string().optional(),

@@ -4,6 +4,7 @@ import httpStatus from 'http-status';
 import { env } from './config/env.js';
 import router from './router.js';
 import { errorMiddleware } from './middlewares/error.middleware.js';
+import { saveActivity } from './middlewares/activity.middleware.js';
 
 const app = express();
 
@@ -11,6 +12,8 @@ const app = express();
 app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+app.use(saveActivity);
 
 // apis
 app.use('/api', router);
