@@ -12,6 +12,7 @@ const requireAuth = () => {
 
     req.user = {
       id: payload.sub,
+      name: payload.nm,
       roles: payload.rls,
     };
 

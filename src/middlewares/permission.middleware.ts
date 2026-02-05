@@ -36,7 +36,7 @@ const requirePermissions =
         where: { name: { in: missingRoles }, isActive: true },
         include: {
           permissions: {
-            where: { service: 'auth', isActive: true },
+            where: { isActive: true },
             select: { resource: true, action: true },
           },
         },

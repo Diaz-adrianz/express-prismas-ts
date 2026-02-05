@@ -37,6 +37,7 @@ export default new LocalStrategy(
 
       return done(null, {
         id: user.id,
+        name: user.name,
         roles: user.roles.filter((r) => r.isActive).map((r) => r.name),
       });
     } catch (err) {

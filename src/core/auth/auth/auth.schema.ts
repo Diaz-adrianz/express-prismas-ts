@@ -4,20 +4,20 @@ import * as y from 'yup';
 export type AccessPayload = JwtPayload & {
   sub: string;
   sid: string;
-  rls: string[];
 };
 
 export type RefreshPayload = {
   sub: string;
   sid: string;
-  rls: string[];
 };
 
 export type SessionCache = {
   sub: string;
   sid: string;
-  rtHash: string;
-  createdAt: number;
+  nm: string;
+  rls: string[];
+  rth: string;
+  cat: number;
 };
 
 // sign up

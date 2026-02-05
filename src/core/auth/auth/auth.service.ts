@@ -61,7 +61,6 @@ class AuthService extends BaseService<PrismaClient> {
     const sid = generateId();
     const acc: AccessPayload = {
       sub: userData.id,
-      rls: userData.roles.map((r) => r.name),
       sid,
     };
 
@@ -71,7 +70,6 @@ class AuthService extends BaseService<PrismaClient> {
     const rtKey = keyRefresh(rtHash);
     const ref: RefreshPayload = {
       sub: acc.sub,
-      rls: acc.rls,
       sid: acc.sid,
     };
 
@@ -79,8 +77,10 @@ class AuthService extends BaseService<PrismaClient> {
     const ses: SessionCache = {
       sub: acc.sub,
       sid: acc.sid,
-      rtHash,
-      createdAt: Date.now(),
+      nm: userData.name,
+      rls: userData.roles.map((r) => r.name),
+      rth: rtHash,
+      cat: Date.now(),
     };
 
     const multi = redis.multi();
@@ -108,11 +108,10 @@ class AuthService extends BaseService<PrismaClient> {
 
     const ses = JSON.parse(sesc) as SessionCache;
 
-    if (ses.rtHash !== rtHash) throw new Unauthenticated();
+    if (ses.rth !== rtHash) throw new Unauthenticated();
 
     const acc: AccessPayload = {
       sub: ref.sub,
-      rls: ref.rls,
       sid: ref.sid,
     };
     const { token: at } = this.signAccessToken(acc);
@@ -151,7 +150,7 @@ class AuthService extends BaseService<PrismaClient> {
         continue;
       }
       const ses = JSON.parse(sesc) as SessionCache;
-      if (ses.rtHash) multi.del(keyRefresh(ses.rtHash));
+      if (ses.rth) multi.del(keyRefresh(ses.rth));
 
       multi.del(keySession(sid));
     }
@@ -164,7 +163,7 @@ class AuthService extends BaseService<PrismaClient> {
     const sesc = await redis.get(keySession(sid));
     if (sesc) {
       const ses = JSON.parse(sesc) as SessionCache;
-      if (ses.rtHash) await redis.del(keyRefresh(ses.rtHash));
+      if (ses.rth) await redis.del(keyRefresh(ses.rth));
     }
 
     const multi = redis.multi();
@@ -185,7 +184,7 @@ class AuthService extends BaseService<PrismaClient> {
     const ses = await redis.get(keySession(payload.sid));
     if (!ses) throw new Unauthenticated();
 
-    return payload;
+    return JSON.parse(ses) as SessionCache;
   };
 
   private signRefreshToken = () => {
