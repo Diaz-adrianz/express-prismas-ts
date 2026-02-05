@@ -2,7 +2,12 @@ import { Router } from 'express';
 import { authController } from './auth.controller.js';
 import { validate } from '../../../middlewares/validator.middleware.js';
 import { requireAuth } from '../../../middlewares/auth.middleware.js';
-import { SignInSchema, SignUpSchema } from './auth.schema.js';
+import {
+  SendEmailVerificationSchema,
+  SignInSchema,
+  SignUpSchema,
+  VerifyEmailSchema,
+} from './auth.schema.js';
 import strategies from './strategies/index.js';
 
 const r = Router(),
@@ -24,6 +29,18 @@ r.post('/refresh', controller.refreshToken);
 r.delete('/signout', controller.signOut);
 
 r.delete('/signout-all', requireAuth(), controller.signOutAll);
+
+r.post(
+  '/send-email-verification',
+  validate({ body: SendEmailVerificationSchema }),
+  controller.sendEmailVerification
+);
+
+r.post(
+  '/verify-email',
+  validate({ body: VerifyEmailSchema }),
+  controller.verifyEmail
+);
 
 const authRouter = r;
 export default authRouter;

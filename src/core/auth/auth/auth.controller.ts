@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import BaseController from '../../../base/controller.base.js';
 import { authService, AuthService } from './auth.service.js';
-import { SignUp } from './auth.schema.js';
+import { SendEmailVerification, SignUp, VerifyEmail } from './auth.schema.js';
 import { Unauthenticated } from '../../../middlewares/error.middleware.js';
 import { env } from '../../../config/env.js';
 import { settings } from '../../../config/settings.js';
@@ -83,6 +83,19 @@ class AuthController extends BaseController {
     await this.#service.signOutAll(req.user.id);
     res.clearCookie('rt');
     return this.noContent(res);
+  };
+
+  sendEmailVerification = async (
+    req: Request<{}, {}, SendEmailVerification>,
+    res: Response
+  ) => {
+    await this.#service.sendEmailVerification(req.body);
+    return this.success(res, null, 'Email verification sent');
+  };
+
+  verifyEmail = async (req: Request<{}, {}, VerifyEmail>, res: Response) => {
+    await this.#service.verifyEmail(req.body);
+    return this.success(res, null, 'Email verified');
   };
 }
 

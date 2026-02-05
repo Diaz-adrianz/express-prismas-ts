@@ -4,6 +4,7 @@ import BaseService from '../../../base/service.base.js';
 import { settings } from '../../../config/settings.js';
 import { prisma, PrismaClient } from '../../../lib/prisma/db-auth/prisma.js';
 import {
+  keyEmailVerif,
   keyRefresh,
   keySession,
   keySessions,
@@ -11,6 +12,7 @@ import {
 import { redis } from '../../../lib/redis/redis.js';
 import {
   BadRequest,
+  NotFound,
   Unauthenticated,
 } from '../../../middlewares/error.middleware.js';
 import { generateId, sha256 } from '../../../utils/string.js';
@@ -18,10 +20,15 @@ import { userService } from '../user/user.service.js';
 import {
   AccessPayload,
   RefreshPayload,
+  SendEmailVerification,
   SessionCache,
   SignUp,
+  VerifyEmail,
 } from './auth.schema.js';
 import { env } from '../../../config/env.js';
+import { mail } from '../../../lib/mail/mail.js';
+import { now } from '../../../utils/date.js';
+import { logger } from '../../../lib/logger/logger.js';
 
 class AuthService extends BaseService<PrismaClient> {
   #userService;
@@ -42,7 +49,11 @@ class AuthService extends BaseService<PrismaClient> {
       roleName: 'User',
     });
 
-    // TODO: send email verification
+    try {
+      this.sendEmailVerification({ email: user.email });
+    } catch (error) {
+      logger.error(error);
+    }
 
     return user;
   };
@@ -157,6 +168,50 @@ class AuthService extends BaseService<PrismaClient> {
 
     multi.del(keySessions(sub));
     await multi.exec();
+  };
+
+  sendEmailVerification = async (payload: SendEmailVerification) => {
+    const user = await this.prisma.user.findUnique({
+      where: { email: payload.email },
+    });
+    if (!user) throw new NotFound('Account not found');
+    if (user.isVerified) throw new BadRequest('Email already verified');
+
+    const token = crypto.randomBytes(32).toString('hex');
+    const ttlSeconds = settings.TOKEN_EMAILVERIFICATION_EXP;
+    await redis.set(
+      keyEmailVerif(token),
+      JSON.stringify({ userId: user.id }),
+      'EX',
+      ttlSeconds
+    );
+
+    const verifyLink = `/auth/verify-email?token=${token}`;
+    const expiresInMinutes = Math.ceil(ttlSeconds / 60);
+
+    const content = await mail.render('email-verification.html', {
+      verifyLink,
+      expiresIn:
+        expiresInMinutes <= 1 ? '1 minute' : `${expiresInMinutes} minutes`,
+    });
+    if (content)
+      mail.send({
+        to: payload.email,
+        subject: 'Email Verification',
+        content,
+      });
+  };
+
+  verifyEmail = async (payload: VerifyEmail) => {
+    const cached = await redis.get(keyEmailVerif(payload.token));
+    if (!cached) throw new BadRequest('Token invalid');
+
+    const { userId } = JSON.parse(cached) as { userId?: string };
+
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { isVerified: true, isActive: true, verifiedAt: now() },
+    });
   };
 
   revokeSession = async (sub: string, sid: string) => {

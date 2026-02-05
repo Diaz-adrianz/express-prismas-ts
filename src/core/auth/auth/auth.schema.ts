@@ -52,3 +52,19 @@ export const SignInSchema = y.object({
 });
 
 export type SignIn = y.InferType<typeof SignInSchema>;
+
+// email verification
+export const SendEmailVerificationSchema = y.object({
+  email: y.string().email().required(),
+});
+
+export type SendEmailVerification = y.InferType<
+  typeof SendEmailVerificationSchema
+>;
+
+// verify email
+export const VerifyEmailSchema = y.object({
+  token: y.string().required(),
+});
+
+export type VerifyEmail = y.InferType<typeof VerifyEmailSchema>;

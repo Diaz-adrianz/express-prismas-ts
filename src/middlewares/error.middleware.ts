@@ -64,7 +64,7 @@ const errorMiddleware = (
   _: NextFunction
 ) => {
   let httpCode = err.httpCode || 500,
-    message = err.message || 'Terjadi kesalahan',
+    message = err.message || 'Something went wrong',
     data = undefined;
   const stack = env.isDevelopment ? err?.stack?.split('\n') : undefined;
 
