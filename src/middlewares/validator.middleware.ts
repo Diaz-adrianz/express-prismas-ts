@@ -22,7 +22,6 @@ const validate = <
       const validBody = await schemas.body.validate(req.body ?? {}, {
         abortEarly: false,
         stripUnknown: true,
-        strict: true,
       });
       req.body = validBody;
     }
