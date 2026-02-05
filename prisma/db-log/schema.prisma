@@ -15,12 +15,12 @@ model Activity {
     service String  @map("service")
     message String? @map("message")
 
-    actorType  String  @map("actor_type")
-    actorId    String? @map("actor_id")
-    actorName  String? @map("actor_name")
-    actorRoles String? @map("actor_roles")
-    actorIp    String? @map("actor_ip")
-    userAgent  String? @map("user_agent")
+    actorType  String   @map("actor_type")
+    actorId    String?  @map("actor_id")
+    actorName  String?  @map("actor_name")
+    actorRoles String[] @map("actor_roles")
+    actorIp    String?  @map("actor_ip")
+    userAgent  String?  @map("user_agent")
 
     resource   String? @map("resource")
     resourceId String? @map("resource_id")
