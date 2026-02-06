@@ -1,9 +1,9 @@
 import { Router } from 'express';
-import roleRouter from './role/role.router';
-import permissionRouter from './permission/permission.router';
-import accountRouter from './account/account.router';
-import userRouter from './user/user.router';
-import rootAuthRouter from './auth/auth.router';
+import roleRouter from './role/role.router.js';
+import permissionRouter from './permission/permission.router.js';
+import accountRouter from './account/account.router.js';
+import userRouter from './user/user.router.js';
+import rootAuthRouter from './auth/auth.router.js';
 
 const r = Router();
 

@@ -1,7 +1,7 @@
 import { Client, ItemBucketMetadata, RemoveOptions } from 'minio';
-import { env } from '../../config/env';
+import { env } from '../../config/env.js';
 import { Readable } from 'node:stream';
-import { BucketPolicies, Buckets } from './buckets';
+import { BucketPolicies, Buckets } from './buckets.js';
 
 class Minio extends Client {
   async putObject(

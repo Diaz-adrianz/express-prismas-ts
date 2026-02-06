@@ -1,7 +1,7 @@
 import { Strategy as LocalStrategy } from 'passport-local';
 import bcrypt from 'bcrypt';
-import { prisma } from '../../../../lib/prisma/db-auth/prisma';
-import { BadRequest } from '../../../../middlewares/error.middleware';
+import { prisma } from '../../../../lib/prisma/db-auth/prisma.js';
+import { BadRequest } from '../../../../middlewares/error.middleware.js';
 
 export default new LocalStrategy(
   { usernameField: 'email' },

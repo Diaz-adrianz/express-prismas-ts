@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import activityRouter from './activity/activity.router';
+import activityRouter from './activity/activity.router.js';
 
 const r = Router();
 

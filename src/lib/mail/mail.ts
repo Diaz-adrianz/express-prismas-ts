@@ -1,9 +1,9 @@
 import handlebars from 'handlebars';
 import nodemailer from 'nodemailer';
 import { promises as fs } from 'fs';
-import type SMTPTransport from 'nodemailer/lib/smtp-transport/index';
-import { env } from '../../config/env';
-import { logger } from '../logger/logger';
+import type SMTPTransport from 'nodemailer/lib/smtp-transport/index.js';
+import { env } from '../../config/env.js';
+import { logger } from '../logger/logger.js';
 
 class Mail {
   private transport: nodemailer.Transporter;

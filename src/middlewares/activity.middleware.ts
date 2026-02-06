@@ -2,10 +2,10 @@ import { NextFunction, Request, Response } from 'express';
 import {
   ActivityLevel,
   CreateActivity,
-} from '../core/log/activity/activity.schema';
-import { now } from '../utils/date';
-import { logger } from '../lib/logger/logger';
-import { prisma } from '../lib/prisma/db-log/prisma';
+} from '../core/log/activity/activity.schema.js';
+import { now } from '../utils/date.js';
+import { logger } from '../lib/logger/logger.js';
+import { prisma } from '../lib/prisma/db-log/prisma.js';
 
 const trackActivity = (req: Request, payload: Partial<CreateActivity>) => {
   req.activity = { ...(req.activity ?? {}), ...payload };

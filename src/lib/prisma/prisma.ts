@@ -1,5 +1,5 @@
 import { PrismaPg } from '@prisma/adapter-pg';
-import { logger } from '../logger/logger';
+import { logger } from '../logger/logger.js';
 
 export type PrismaClientCtor<TClient> = new (args: any) => TClient;
 

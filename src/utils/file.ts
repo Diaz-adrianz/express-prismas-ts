@@ -1,5 +1,5 @@
 import sharp from 'sharp';
-import { FileMimeType } from '../middlewares/upload.middleware';
+import { FileMimeType } from '../middlewares/upload.middleware.js';
 
 export const generateThumbnail = async (
   input: Buffer,

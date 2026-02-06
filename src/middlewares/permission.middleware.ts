@@ -1,8 +1,8 @@
 import type { NextFunction, Request, Response } from 'express';
-import { Forbidden } from './error.middleware';
-import { redis } from '../lib/redis/redis';
-import { prisma } from '../lib/prisma/db-auth/prisma';
-import { Keys } from '../lib/redis/keys';
+import { Forbidden } from './error.middleware.js';
+import { redis } from '../lib/redis/redis.js';
+import { prisma } from '../lib/prisma/db-auth/prisma.js';
+import { Keys } from '../lib/redis/keys.js';
 
 const requirePermissions =
   (...permissions: string[]) =>

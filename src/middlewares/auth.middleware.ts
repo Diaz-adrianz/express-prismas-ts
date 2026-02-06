@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
-import { authService } from '../core/auth/auth/auth.service';
+import { authService } from '../core/auth/auth/auth.service.js';
 
 const requireAuth = () => {
   return async (

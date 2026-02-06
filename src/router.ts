@@ -1,7 +1,7 @@
 import { Router } from 'express';
-import authRouter from './core/auth/router';
-import logRouter from './core/log/router';
-import driveRouter from './core/drive/router';
+import authRouter from './core/auth/router.js';
+import logRouter from './core/log/router.js';
+import driveRouter from './core/drive/router.js';
 
 const r = Router();
 

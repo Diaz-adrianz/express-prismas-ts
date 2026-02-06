@@ -1,5 +1,5 @@
 import multer from 'multer';
-import { capitalize } from '../utils/string';
+import { capitalize } from '../utils/string.js';
 
 export type FileMimeType =
   | 'application/pdf'
