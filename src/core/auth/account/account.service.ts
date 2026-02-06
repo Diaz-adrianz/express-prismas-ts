@@ -10,21 +10,21 @@ class AccountService extends BaseService<PrismaClient> {
 
   browse = async (query?: BrowseQuery) => {
     const q = browseQueryParser(query);
-    const data = await this.prisma.account.findMany({ ...q });
+    const data = await this.db.account.findMany({ ...q });
     const count = query?.paginate
-      ? await this.prisma.account.count({ where: q.where })
+      ? await this.db.account.count({ where: q.where })
       : undefined;
 
     return this.paginate(data, { count, take: q.take, skip: q.skip });
   };
 
   read = async (id: string) => {
-    const data = await this.prisma.account.findUniqueOrThrow({ where: { id } });
+    const data = await this.db.account.findUniqueOrThrow({ where: { id } });
     return data;
   };
 
   delete = async (id: string) => {
-    const data = await this.prisma.account.delete({ where: { id } });
+    const data = await this.db.account.delete({ where: { id } });
     return data;
   };
 }

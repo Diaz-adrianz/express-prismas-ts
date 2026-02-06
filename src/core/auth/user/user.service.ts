@@ -56,9 +56,9 @@ class UserService extends BaseService<PrismaClient> {
 
   browse = async (query?: BrowseQuery) => {
     const q = browseQueryParser(query);
-    const data = await this.prisma.user.findMany({ ...q });
+    const data = await this.db.user.findMany({ ...q });
     const count = query?.paginate
-      ? await this.prisma.user.count({ where: q.where })
+      ? await this.db.user.count({ where: q.where })
       : undefined;
 
     return this.paginate(data, { count, take: q.take, skip: q.skip });
@@ -66,7 +66,7 @@ class UserService extends BaseService<PrismaClient> {
 
   create = async (payload: CreateUser) => {
     const password = await this.hashPassword(payload.password);
-    const data = await this.prisma.user.create({
+    const data = await this.db.user.create({
       data: {
         name: payload.name,
         email: payload.email,
@@ -85,12 +85,12 @@ class UserService extends BaseService<PrismaClient> {
   };
 
   read = async (id: string) => {
-    const data = await this.prisma.user.findUniqueOrThrow({ where: { id } });
+    const data = await this.db.user.findUniqueOrThrow({ where: { id } });
     return data;
   };
 
   update = async (id: string, payload: UpdateUser) => {
-    const data = await this.prisma.user.update({
+    const data = await this.db.user.update({
       where: { id },
       data: payload,
     });
@@ -99,7 +99,7 @@ class UserService extends BaseService<PrismaClient> {
   };
 
   delete = async (id: string) => {
-    const data = await this.prisma.user.delete({ where: { id } });
+    const data = await this.db.user.delete({ where: { id } });
     await this.invalidate(data.id);
     return data;
   };

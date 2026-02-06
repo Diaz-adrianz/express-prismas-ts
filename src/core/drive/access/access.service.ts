@@ -11,7 +11,7 @@ class AccessService extends BaseService<PrismaClient> {
 
   browse = async (query?: BrowseQuery) => {
     const q = browseQueryParser(query);
-    const data = await this.prisma.access.findMany({
+    const data = await this.db.access.findMany({
       ...q,
       select: {
         id: true,
@@ -21,24 +21,24 @@ class AccessService extends BaseService<PrismaClient> {
       },
     });
     const count = query?.paginate
-      ? await this.prisma.access.count({ where: q.where })
+      ? await this.db.access.count({ where: q.where })
       : undefined;
 
     return this.paginate(data, { count, take: q.take, skip: q.skip });
   };
 
   create = async (payload: CreateAccess) => {
-    const data = await this.prisma.access.create({ data: payload });
+    const data = await this.db.access.create({ data: payload });
     return data;
   };
 
   read = async (id: string) => {
-    const data = await this.prisma.access.findUniqueOrThrow({ where: { id } });
+    const data = await this.db.access.findUniqueOrThrow({ where: { id } });
     return data;
   };
 
   update = async (id: string, payload: UpdateAccess) => {
-    const data = await this.prisma.access.update({
+    const data = await this.db.access.update({
       where: { id },
       data: payload,
     });
@@ -46,7 +46,7 @@ class AccessService extends BaseService<PrismaClient> {
   };
 
   delete = async (id: string) => {
-    const data = await this.prisma.access.delete({ where: { id } });
+    const data = await this.db.access.delete({ where: { id } });
     return data;
   };
 }

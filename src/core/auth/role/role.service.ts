@@ -15,7 +15,7 @@ class RoleService extends BaseService<PrismaClient> {
     const roleIds = [...new Set(ids.filter(Boolean))];
     if (!roleIds.length) return;
 
-    const roles = await this.prisma.role.findMany({
+    const roles = await this.db.role.findMany({
       where: { id: { in: roleIds } },
       select: { name: true },
     });
@@ -30,26 +30,26 @@ class RoleService extends BaseService<PrismaClient> {
 
   browse = async (query?: BrowseQuery) => {
     const q = browseQueryParser(query);
-    const data = await this.prisma.role.findMany({ ...q });
+    const data = await this.db.role.findMany({ ...q });
     const count = query?.paginate
-      ? await this.prisma.role.count({ where: q.where })
+      ? await this.db.role.count({ where: q.where })
       : undefined;
 
     return this.paginate(data, { count, take: q.take, skip: q.skip });
   };
 
   create = async (payload: CreateRole) => {
-    const data = await this.prisma.role.create({ data: payload });
+    const data = await this.db.role.create({ data: payload });
     return data;
   };
 
   read = async (id: string) => {
-    const data = await this.prisma.role.findUniqueOrThrow({ where: { id } });
+    const data = await this.db.role.findUniqueOrThrow({ where: { id } });
     return data;
   };
 
   update = async (id: string, payload: UpdateRole) => {
-    const data = await this.prisma.role.update({
+    const data = await this.db.role.update({
       where: { id },
       data: payload,
     });
@@ -58,7 +58,7 @@ class RoleService extends BaseService<PrismaClient> {
   };
 
   delete = async (id: string) => {
-    const data = await this.prisma.role.delete({ where: { id } });
+    const data = await this.db.role.delete({ where: { id } });
     await this.invalidate(data.id);
     return data;
   };

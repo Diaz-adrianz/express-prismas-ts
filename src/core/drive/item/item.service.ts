@@ -25,7 +25,7 @@ class ItemService extends BaseService<PrismaClient> {
   };
 
   userAccess = async (id: string, userId: string, roles: AccessRole[]) => {
-    const data = await this.prisma.access.findFirst({
+    const data = await this.db.access.findFirst({
       where: { itemId: id, userId: userId },
       select: { role: true },
     });
@@ -34,7 +34,7 @@ class ItemService extends BaseService<PrismaClient> {
 
   browse = async (query?: BrowseQuery) => {
     const q = browseQueryParser(query);
-    const data = await this.prisma.item.findMany({
+    const data = await this.db.item.findMany({
       ...q,
       select: {
         id: true,
@@ -50,7 +50,7 @@ class ItemService extends BaseService<PrismaClient> {
       },
     });
     const count = query?.paginate
-      ? await this.prisma.item.count({ where: q.where })
+      ? await this.db.item.count({ where: q.where })
       : undefined;
 
     return this.paginate(data, { count, take: q.take, skip: q.skip });
@@ -88,7 +88,7 @@ class ItemService extends BaseService<PrismaClient> {
       }
     }
 
-    const data = await this.prisma.item.create({
+    const data = await this.db.item.create({
       data: {
         id,
         ...payload,
@@ -111,7 +111,7 @@ class ItemService extends BaseService<PrismaClient> {
   };
 
   read = async (id: string) => {
-    const data = await this.prisma.item.findUniqueOrThrow({
+    const data = await this.db.item.findUniqueOrThrow({
       where: { id },
       include: {
         file: true,
@@ -131,7 +131,7 @@ class ItemService extends BaseService<PrismaClient> {
         throw new BadRequest('Location must be a folder');
     }
 
-    const data = await this.prisma.item.update({
+    const data = await this.db.item.update({
       where: { id },
       data: payload,
     });
@@ -139,7 +139,7 @@ class ItemService extends BaseService<PrismaClient> {
   };
 
   delete = async (id: string) => {
-    const data = await this.prisma.item.delete({
+    const data = await this.db.item.delete({
       where: { id },
       include: { file: true },
     });

@@ -37,7 +37,7 @@ class AuthService extends BaseService<PrismaClient> {
   }
 
   signUp = async (payload: SignUp) => {
-    const sameEmail = await this.prisma.user.count({
+    const sameEmail = await this.db.user.count({
       where: { email: payload.email },
     });
     if (sameEmail) throw new BadRequest('Email already used');
@@ -59,7 +59,7 @@ class AuthService extends BaseService<PrismaClient> {
   };
 
   signIn = async (user: Express.User) => {
-    const userData = await this.prisma.user.findUniqueOrThrow({
+    const userData = await this.db.user.findUniqueOrThrow({
       where: { id: user.id },
       select: {
         id: true,
@@ -156,7 +156,7 @@ class AuthService extends BaseService<PrismaClient> {
     if (!payload.origin || !env.TRUSTED_ORIGINS.includes(payload.origin))
       throw new BadRequest('Origin not trusted');
 
-    const user = await this.prisma.user.findUnique({
+    const user = await this.db.user.findUnique({
       where: { email: payload.email },
     });
     if (!user) throw new NotFound('Account not found');
@@ -195,7 +195,7 @@ class AuthService extends BaseService<PrismaClient> {
 
     const { userId } = JSON.parse(cached) as { userId?: string };
 
-    const user = await this.prisma.user.update({
+    const user = await this.db.user.update({
       where: { id: userId },
       data: { isVerified: true, isActive: true, verifiedAt: now() },
     });
@@ -208,7 +208,7 @@ class AuthService extends BaseService<PrismaClient> {
     if (!payload.origin || !env.TRUSTED_ORIGINS.includes(payload.origin))
       throw new BadRequest('Origin not trusted');
 
-    const user = await this.prisma.user.findUnique({
+    const user = await this.db.user.findUnique({
       where: { email: payload.email },
       include: {
         accounts: {
@@ -266,7 +266,7 @@ class AuthService extends BaseService<PrismaClient> {
     if (!userId || !email) throw new BadRequest('Access expired');
 
     const password = await this.userService.hashPassword(payload.password);
-    const data = await this.prisma.account.update({
+    const data = await this.db.account.update({
       where: {
         userId,
         provider_providerAccountId: {

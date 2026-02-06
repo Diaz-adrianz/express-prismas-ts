@@ -19,7 +19,7 @@ class PermissionService extends BaseService<PrismaClient> {
   upsertMany = async (payload: UpsertPermissions) => {
     const permissionIds: string[] = [];
     for (const perm of payload.permissions) {
-      const permission = await this.prisma.permission.upsert({
+      const permission = await this.db.permission.upsert({
         where: {
           service_resource_action: {
             action: perm.action,
@@ -33,7 +33,7 @@ class PermissionService extends BaseService<PrismaClient> {
       permissionIds.push(permission.id);
     }
 
-    const roles = await this.prisma.role.findMany({
+    const roles = await this.db.role.findMany({
       where: { permissions: { some: { id: { in: permissionIds } } } },
     });
 
@@ -42,23 +42,23 @@ class PermissionService extends BaseService<PrismaClient> {
 
   browse = async (query?: BrowseQuery) => {
     const q = browseQueryParser(query);
-    const data = await this.prisma.permission.findMany({ ...q });
+    const data = await this.db.permission.findMany({ ...q });
     const count = query?.paginate
-      ? await this.prisma.permission.count({ where: q.where })
+      ? await this.db.permission.count({ where: q.where })
       : undefined;
 
     return this.paginate(data, { count, take: q.take, skip: q.skip });
   };
 
   read = async (id: string) => {
-    const data = await this.prisma.permission.findUniqueOrThrow({
+    const data = await this.db.permission.findUniqueOrThrow({
       where: { id },
     });
     return data;
   };
 
   update = async (id: string, payload: UpdatePermission) => {
-    const data = await this.prisma.permission.update({
+    const data = await this.db.permission.update({
       where: { id },
       data: payload,
       include: { roles: { select: { id: true } } },

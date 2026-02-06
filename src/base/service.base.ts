@@ -1,8 +1,8 @@
 class BaseService<TDb> {
-  protected prisma: TDb;
+  protected db: TDb;
 
-  constructor(prisma: TDb) {
-    this.prisma = prisma;
+  constructor(db: TDb) {
+    this.db = db;
   }
 
   protected paginate = <T>(

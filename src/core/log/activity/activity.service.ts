@@ -11,7 +11,7 @@ class ActivityService extends BaseService<PrismaClient> {
 
   browse = async (query?: BrowseQuery) => {
     const q = browseQueryParser(query);
-    const data = await this.prisma.activity.findMany({
+    const data = await this.db.activity.findMany({
       ...q,
       select: {
         id: true,
@@ -25,26 +25,26 @@ class ActivityService extends BaseService<PrismaClient> {
       },
     });
     const count = query?.paginate
-      ? await this.prisma.activity.count({ where: q.where })
+      ? await this.db.activity.count({ where: q.where })
       : undefined;
 
     return this.paginate(data, { count, take: q.take, skip: q.skip });
   };
 
   create = async (payload: CreateActivity) => {
-    const data = await this.prisma.activity.create({ data: payload });
+    const data = await this.db.activity.create({ data: payload });
     return data;
   };
 
   read = async (id: string) => {
-    const data = await this.prisma.activity.findUniqueOrThrow({
+    const data = await this.db.activity.findUniqueOrThrow({
       where: { id },
     });
     return data;
   };
 
   delete = async (id: string) => {
-    const data = await this.prisma.activity.delete({ where: { id } });
+    const data = await this.db.activity.delete({ where: { id } });
     return data;
   };
 }
