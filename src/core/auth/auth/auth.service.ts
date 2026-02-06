@@ -203,6 +203,8 @@ class AuthService extends BaseService<PrismaClient> {
         subject: 'Email Verification',
         content,
       });
+
+    return user;
   };
 
   verifyEmail = async (payload: VerifyEmail) => {
@@ -211,10 +213,13 @@ class AuthService extends BaseService<PrismaClient> {
 
     const { userId } = JSON.parse(cached) as { userId?: string };
 
-    await this.prisma.user.update({
+    const user = await this.prisma.user.update({
       where: { id: userId },
       data: { isVerified: true, isActive: true, verifiedAt: now() },
     });
+
+    await redis.del(Keys.EMAIL_VERIF(payload.token));
+    return user;
   };
 
   forgotPassword = async (payload: ForgotPassword) => {
@@ -234,7 +239,9 @@ class AuthService extends BaseService<PrismaClient> {
     });
     if (!user) throw new NotFound('Account not found');
     if (!user.isActive) throw new BadRequest('Account suspended');
-    if (user.accounts.length <= 0)
+
+    const { accounts, ...userData } = user;
+    if (accounts.length <= 0)
       throw new BadRequest('Your account uses a different sign-in method');
 
     const token = crypto.randomBytes(32).toString('hex');
@@ -260,6 +267,8 @@ class AuthService extends BaseService<PrismaClient> {
         subject: 'Reset Password Request',
         content,
       });
+
+    return userData;
   };
 
   resetPassword = async (payload: ResetPassword) => {
@@ -274,7 +283,7 @@ class AuthService extends BaseService<PrismaClient> {
     if (!userId || !email) throw new BadRequest('Access expired');
 
     const password = await this.#userService.hashPassword(payload.password);
-    await this.prisma.account.update({
+    const data = await this.prisma.account.update({
       where: {
         userId,
         provider_providerAccountId: {
@@ -284,6 +293,9 @@ class AuthService extends BaseService<PrismaClient> {
       },
       data: { password: password },
     });
+    await redis.del(Keys.RESET_PASS(payload.token));
+
+    return data;
   };
 
   revokeSession = async (sub: string, sid: string) => {

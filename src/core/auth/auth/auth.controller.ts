@@ -77,13 +77,30 @@ class AuthController extends BaseController {
     res: Response
   ) => {
     req.body.origin = req.headers.origin;
-    await this.#service.sendEmailVerification(req.body);
+    const data = await this.#service.sendEmailVerification(req.body);
+    trackActivity(req, {
+      level: 'warn',
+      service: 'auth',
+      actorType: 'user',
+      actorId: data.id,
+      data: {},
+    });
     return this.success(res, null, 'Email verification sent');
   };
 
   verifyEmail = async (req: Request<{}, {}, VerifyEmail>, res: Response) => {
-    await this.#service.verifyEmail(req.body);
-    return this.success(res, null, 'Email verified');
+    const data = await this.#service.verifyEmail(req.body);
+    trackActivity(req, {
+      level: 'warn',
+      service: 'auth',
+      actorType: 'user',
+      actorId: data.id,
+      resource: 'User',
+      resourceId: data.id,
+      action: 'update verified',
+      data: {},
+    });
+    return this.success(res, null, 'User email verified');
   };
 
   forgotPassword = async (
@@ -91,7 +108,14 @@ class AuthController extends BaseController {
     res: Response
   ) => {
     req.body.origin = req.headers.origin;
-    await this.#service.forgotPassword(req.body);
+    const data = await this.#service.forgotPassword(req.body);
+    trackActivity(req, {
+      level: 'warn',
+      service: 'auth',
+      actorType: 'user',
+      actorId: data.id,
+      data: {},
+    });
     return this.success(res, null, 'Email reset password sent');
   };
 
@@ -99,8 +123,18 @@ class AuthController extends BaseController {
     req: Request<{}, {}, ResetPassword>,
     res: Response
   ) => {
-    await this.#service.resetPassword(req.body);
-    return this.success(res, null, 'Password changed');
+    const data = await this.#service.resetPassword(req.body);
+    trackActivity(req, {
+      level: 'warn',
+      service: 'auth',
+      actorType: 'user',
+      actorId: data.userId,
+      resource: 'Account',
+      resourceId: data.id,
+      action: 'update password',
+      data: {},
+    });
+    return this.success(res, null, 'Account password changed');
   };
 }
 

@@ -38,7 +38,7 @@ const saveActivity = (req: Request, res: Response, next: NextFunction) => {
         userAgent: reqActivity.userAgent ?? req.headers['user-agent'],
         resource: reqActivity.resource,
         resourceId: reqActivity.resourceId,
-        action: reqActivity.actorId,
+        action: reqActivity.action,
         data: reqActivity.data,
       };
 
