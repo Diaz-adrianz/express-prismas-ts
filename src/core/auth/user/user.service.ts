@@ -5,11 +5,45 @@ import type { BrowseQuery } from '../../../lib/browse-query/schema.js';
 import { prisma, PrismaClient } from '../../../lib/prisma/db-auth/prisma.js';
 import type { CreateUser, UpdateUser } from './user.schema.js';
 import { AccountProvider, AccountType } from '../account/account.schema.js';
+import { redis } from '../../../lib/redis/redis.js';
+import { Keys } from '../../../lib/redis/keys.js';
+import { SessionCache } from '../auth/auth.schema.js';
 
 class UserService extends BaseService<PrismaClient> {
   constructor() {
     super(prisma);
   }
+
+  invalidate = async (...ids: string[]) => {
+    const userIds = [...new Set(ids.filter(Boolean))];
+    if (!userIds.length) return;
+
+    const multi = redis.multi();
+    let exec = false;
+
+    for (const userId of userIds) {
+      const sids = await redis.smembers(Keys.SESSIONS(userId));
+      if (!sids.length) continue;
+
+      for (const sid of sids) {
+        const sesc = await redis.get(Keys.SESSION(sid));
+        if (sesc) {
+          const ses = JSON.parse(sesc) as SessionCache;
+          if (ses.rth) {
+            multi.del(Keys.REFRESH(ses.rth));
+            exec = true;
+          }
+        }
+        multi.del(Keys.SESSION(sid));
+        exec = true;
+      }
+
+      multi.del(Keys.SESSIONS(userId));
+      exec = true;
+    }
+
+    if (exec) await multi.exec();
+  };
 
   comparePassword = async (data: string, encrypted: string) => {
     return await bcrypt.compare(data, encrypted);
@@ -60,11 +94,13 @@ class UserService extends BaseService<PrismaClient> {
       where: { id },
       data: payload,
     });
+    if (payload.isActive !== undefined) await this.invalidate(data.id);
     return data;
   };
 
   delete = async (id: string) => {
     const data = await this.prisma.user.delete({ where: { id } });
+    await this.invalidate(data.id);
     return data;
   };
 }

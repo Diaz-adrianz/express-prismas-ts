@@ -29,11 +29,11 @@ import { Keys } from '../../../lib/redis/keys.js';
 import { AccountProvider } from '../account/account.schema.js';
 
 class AuthService extends BaseService<PrismaClient> {
-  #userService;
+  private userService;
 
   constructor() {
     super(prisma);
-    this.#userService = userService;
+    this.userService = userService;
   }
 
   signUp = async (payload: SignUp) => {
@@ -42,7 +42,7 @@ class AuthService extends BaseService<PrismaClient> {
     });
     if (sameEmail) throw new BadRequest('Email already used');
 
-    const user = await this.#userService.create({
+    const user = await this.userService.create({
       email: payload.email,
       name: payload.name,
       password: payload.password,
@@ -148,26 +148,8 @@ class AuthService extends BaseService<PrismaClient> {
     await multi.exec();
   };
 
-  signOutAll = async (sub: string) => {
-    const sids = await redis.smembers(Keys.SESSIONS(sub));
-    if (!sids.length) return;
-
-    const multi = redis.multi();
-
-    for (const sid of sids) {
-      const sesc = await redis.get(Keys.SESSION(sid));
-      if (!sesc) {
-        multi.del(Keys.SESSION(sid));
-        continue;
-      }
-      const ses = JSON.parse(sesc) as SessionCache;
-      if (ses.rth) multi.del(Keys.REFRESH(ses.rth));
-
-      multi.del(Keys.SESSION(sid));
-    }
-
-    multi.del(Keys.SESSIONS(sub));
-    await multi.exec();
+  signOutAll = async (userId: string) => {
+    await this.userService.invalidate(userId);
   };
 
   sendEmailVerification = async (payload: SendEmailVerification) => {
@@ -268,6 +250,7 @@ class AuthService extends BaseService<PrismaClient> {
         content,
       });
 
+    await this.userService.invalidate(userData.id);
     return userData;
   };
 
@@ -282,7 +265,7 @@ class AuthService extends BaseService<PrismaClient> {
 
     if (!userId || !email) throw new BadRequest('Access expired');
 
-    const password = await this.#userService.hashPassword(payload.password);
+    const password = await this.userService.hashPassword(payload.password);
     const data = await this.prisma.account.update({
       where: {
         userId,
@@ -295,6 +278,7 @@ class AuthService extends BaseService<PrismaClient> {
     });
     await redis.del(Keys.RESET_PASS(payload.token));
 
+    await this.userService.invalidate(data.userId);
     return data;
   };
 
