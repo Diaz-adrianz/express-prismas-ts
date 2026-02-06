@@ -4,6 +4,7 @@ import { validate } from '../../../middlewares/validator.middleware.js';
 import { requireAuth } from '../../../middlewares/auth.middleware.js';
 import {
   forgotPasswordSchema,
+  resetPasswordSchema,
   SendEmailVerificationSchema,
   SignInSchema,
   SignUpSchema,
@@ -45,6 +46,12 @@ r.post(
   '/forgot-password',
   validate({ body: forgotPasswordSchema }),
   controller.forgotPassword
+);
+
+r.post(
+  '/reset-password',
+  validate({ body: resetPasswordSchema }),
+  controller.resetPassword
 );
 
 const authRouter = r;

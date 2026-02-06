@@ -3,6 +3,7 @@ import BaseController from '../../../base/controller.base.js';
 import { authService, AuthService } from './auth.service.js';
 import {
   ForgotPassword,
+  ResetPassword,
   SendEmailVerification,
   SignUp,
   VerifyEmail,
@@ -92,6 +93,14 @@ class AuthController extends BaseController {
     req.body.origin = req.headers.origin;
     await this.#service.forgotPassword(req.body);
     return this.success(res, null, 'Email reset password sent');
+  };
+
+  resetPassword = async (
+    req: Request<{}, {}, ResetPassword>,
+    res: Response
+  ) => {
+    await this.#service.resetPassword(req.body);
+    return this.success(res, null, 'Password changed');
   };
 }
 

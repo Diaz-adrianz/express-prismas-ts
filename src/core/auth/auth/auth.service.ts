@@ -15,6 +15,7 @@ import {
   AccessPayload,
   ForgotPassword,
   RefreshPayload,
+  ResetPassword,
   SendEmailVerification,
   SessionCache,
   SignUp,
@@ -259,6 +260,30 @@ class AuthService extends BaseService<PrismaClient> {
         subject: 'Reset Password Request',
         content,
       });
+  };
+
+  resetPassword = async (payload: ResetPassword) => {
+    const cached = await redis.get(Keys.RESET_PASS(payload.token));
+    if (!cached) throw new BadRequest('Access expired');
+
+    const { userId, email } = JSON.parse(cached) as {
+      userId?: string;
+      email?: string;
+    };
+
+    if (!userId || !email) throw new BadRequest('Access expired');
+
+    const password = await this.#userService.hashPassword(payload.password);
+    await this.prisma.account.update({
+      where: {
+        userId,
+        provider_providerAccountId: {
+          provider: AccountProvider.LOCAL,
+          providerAccountId: `local-${email}`,
+        },
+      },
+      data: { password: password },
+    });
   };
 
   revokeSession = async (sub: string, sid: string) => {
