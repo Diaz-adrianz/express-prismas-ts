@@ -1,7 +1,12 @@
 import type { Request, Response } from 'express';
 import BaseController from '../../../base/controller.base.js';
 import { authService, AuthService } from './auth.service.js';
-import { SendEmailVerification, SignUp, VerifyEmail } from './auth.schema.js';
+import {
+  ForgotPassword,
+  SendEmailVerification,
+  SignUp,
+  VerifyEmail,
+} from './auth.schema.js';
 import { Unauthenticated } from '../../../middlewares/error.middleware.js';
 import { env } from '../../../config/env.js';
 import { settings } from '../../../config/settings.js';
@@ -14,26 +19,6 @@ class AuthController extends BaseController {
     super();
     this.#service = authService;
   }
-
-  verify = async (req: Request, res: Response) => {
-    const token = req.headers.authorization?.startsWith('Bearer ')
-      ? req.headers.authorization?.split(' ')[1]
-      : null;
-
-    let payload;
-    try {
-      payload = await this.#service.verifyAccess(token ?? '');
-    } catch {
-      payload = null;
-    }
-
-    if (payload) {
-      res.setHeader('X-User-Id', payload.sub);
-      res.setHeader('X-User-Roles', payload.rls);
-    }
-
-    return this.noContent(res);
-  };
 
   signUp = async (req: Request<{}, {}, SignUp>, res: Response) => {
     req.body.origin = req.headers.origin;
@@ -98,6 +83,15 @@ class AuthController extends BaseController {
   verifyEmail = async (req: Request<{}, {}, VerifyEmail>, res: Response) => {
     await this.#service.verifyEmail(req.body);
     return this.success(res, null, 'Email verified');
+  };
+
+  forgotPassword = async (
+    req: Request<{}, {}, ForgotPassword>,
+    res: Response
+  ) => {
+    req.body.origin = req.headers.origin;
+    await this.#service.forgotPassword(req.body);
+    return this.success(res, null, 'Email reset password sent');
   };
 }
 

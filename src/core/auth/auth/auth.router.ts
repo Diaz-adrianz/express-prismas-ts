@@ -3,6 +3,7 @@ import { authController } from './auth.controller.js';
 import { validate } from '../../../middlewares/validator.middleware.js';
 import { requireAuth } from '../../../middlewares/auth.middleware.js';
 import {
+  forgotPasswordSchema,
   SendEmailVerificationSchema,
   SignInSchema,
   SignUpSchema,
@@ -12,8 +13,6 @@ import strategies from './strategies/index.js';
 
 const r = Router(),
   controller = authController;
-
-r.get('/verify', controller.verify);
 
 r.post('/signup', validate({ body: SignUpSchema }), controller.signUp);
 
@@ -40,6 +39,12 @@ r.post(
   '/verify-email',
   validate({ body: VerifyEmailSchema }),
   controller.verifyEmail
+);
+
+r.post(
+  '/forgot-password',
+  validate({ body: forgotPasswordSchema }),
+  controller.forgotPassword
 );
 
 const authRouter = r;

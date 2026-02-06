@@ -13,6 +13,7 @@ import { generateId, sha256 } from '../../../utils/string.js';
 import { userService } from '../user/user.service.js';
 import {
   AccessPayload,
+  ForgotPassword,
   RefreshPayload,
   SendEmailVerification,
   SessionCache,
@@ -24,6 +25,7 @@ import { mail } from '../../../lib/mail/mail.js';
 import { now } from '../../../utils/date.js';
 import { logger } from '../../../lib/logger/logger.js';
 import { Keys } from '../../../lib/redis/keys.js';
+import { AccountProvider } from '../account/account.schema.js';
 
 class AuthService extends BaseService<PrismaClient> {
   #userService;
@@ -212,6 +214,51 @@ class AuthService extends BaseService<PrismaClient> {
       where: { id: userId },
       data: { isVerified: true, isActive: true, verifiedAt: now() },
     });
+  };
+
+  forgotPassword = async (payload: ForgotPassword) => {
+    if (!payload.origin || !env.TRUSTED_ORIGINS.includes(payload.origin))
+      throw new BadRequest('Origin not trusted');
+
+    const user = await this.prisma.user.findUnique({
+      where: { email: payload.email },
+      include: {
+        accounts: {
+          where: {
+            provider: AccountProvider.LOCAL,
+            providerAccountId: `local-${payload.email}`,
+          },
+        },
+      },
+    });
+    if (!user) throw new NotFound('Account not found');
+    if (!user.isActive) throw new BadRequest('Account suspended');
+    if (user.accounts.length <= 0)
+      throw new BadRequest('Your account uses a different sign-in method');
+
+    const token = crypto.randomBytes(32).toString('hex');
+    const ttlSeconds = settings.TOKEN_RESETPASS_EXP;
+    await redis.set(
+      Keys.RESET_PASS(token),
+      JSON.stringify({ userId: user.id, email: payload.email }),
+      'EX',
+      ttlSeconds
+    );
+
+    const link = `${payload.origin}/auth/reset-password?token=${token}`;
+    const expiresInMinutes = Math.ceil(ttlSeconds / 60);
+
+    const content = await mail.render('forgot-password.html', {
+      link,
+      expiresIn:
+        expiresInMinutes <= 1 ? '1 minute' : `${expiresInMinutes} minutes`,
+    });
+    if (content)
+      mail.send({
+        to: payload.email,
+        subject: 'Reset Password Request',
+        content,
+      });
   };
 
   revokeSession = async (sub: string, sid: string) => {
