@@ -298,19 +298,6 @@ class AuthService extends BaseService<PrismaClient> {
     return data;
   };
 
-  revokeSession = async (sub: string, sid: string) => {
-    const sesc = await redis.get(Keys.SESSION(sid));
-    if (sesc) {
-      const ses = JSON.parse(sesc) as SessionCache;
-      if (ses.rth) await redis.del(Keys.REFRESH(ses.rth));
-    }
-
-    const multi = redis.multi();
-    multi.del(Keys.SESSION(sid));
-    multi.srem(Keys.SESSIONS(sub), sid);
-    await multi.exec();
-  };
-
   verifyAccess = async (token: string) => {
     let payload;
     try {
